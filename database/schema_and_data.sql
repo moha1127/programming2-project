@@ -1,22 +1,42 @@
--- نموذج مبدئي لقاعدة بيانات المشروع (استبدل الجداول بما يناسب فكرة مشروعك)
-CREATE DATABASE ProjectDB;
-GO
-USE ProjectDB;
+IF DB_ID(N'UniversityParkingDB') IS NULL
+    CREATE DATABASE UniversityParkingDB;
 GO
 
-CREATE TABLE Categories (
-    CategoryID INT PRIMARY KEY IDENTITY(1,1),
-    CategoryName NVARCHAR(100) NOT NULL
-);
+USE UniversityParkingDB;
+GO
 
-CREATE TABLE Products (
-    ProductID INT PRIMARY KEY IDENTITY(1,1),
-    ProductName NVARCHAR(150) NOT NULL,
-    Price DECIMAL(10, 2) NOT NULL,
-    Quantity INT NOT NULL,
-    CategoryID INT FOREIGN KEY REFERENCES Categories(CategoryID)
-);
+SELECT DB_NAME() AS DatabaseName;
+GO
 
-INSERT INTO Categories (CategoryName) VALUES (N'Electronics'), (N'Accessories');
-INSERT INTO Products (ProductName, Price, Quantity, CategoryID)
-VALUES (N'Laptop', 3500.00, 10, 1), (N'Wireless Mouse', 85.00, 25, 2);
+IF OBJECT_ID(N'dbo.Students', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Students (
+        StudentID VARCHAR(20) PRIMARY KEY,
+        FullName NVARCHAR(100) NOT NULL,
+        GPA DECIMAL(3,2) NOT NULL
+    );
+END;
+GO
+
+IF OBJECT_ID(N'dbo.Permits', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Permits (
+        PermitID INT IDENTITY(1,1) PRIMARY KEY,
+        StudentID VARCHAR(20) NOT NULL UNIQUE,
+        PlateNumber NVARCHAR(20) NOT NULL UNIQUE,
+        IssueDate DATE NOT NULL DEFAULT (CAST(GETDATE() AS DATE)),
+        IsInside BIT NOT NULL DEFAULT (0),
+        FOREIGN KEY (StudentID) REFERENCES dbo.Students(StudentID)
+    );
+END;
+GO
+
+IF NOT EXISTS (SELECT 1 FROM dbo.Students WHERE StudentID = '44451974')
+BEGIN
+    INSERT INTO dbo.Students (StudentID, FullName, GPA)
+    VALUES ('44451974', N'محمد خالد الغامدي', 3.80);
+END;
+
+SELECT StudentID, FullName, GPA
+FROM dbo.Students
+WHERE StudentID = '44451974';
