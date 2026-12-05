@@ -41,7 +41,39 @@ class Program
                 Console.WriteLine($"GPA: {gpa:F2}");
 
                 if (gpa > 3.5m)
+                {
+                    reader.Close();
+
                     Console.WriteLine("Eligible for a parking permit.");
+                    Console.Write("Enter plate number, or press Enter to skip: ");
+                    string plate = Console.ReadLine()?.Trim() ?? "";
+
+                    if (plate.Length == 0)
+                        return;
+
+                    if (plate.Length > 20)
+                    {
+                        Console.WriteLine("Plate number must be 20 characters or fewer.");
+                        return;
+                    }
+
+                    string sql = "INSERT INTO dbo.Permits (StudentID, PlateNumber) " +
+                                 "VALUES (@id, @plate)";
+
+                    using var permitCommand = new SqlCommand(sql, connection);
+                    permitCommand.Parameters.Add("@id", System.Data.SqlDbType.VarChar, 20).Value = studentId;
+                    permitCommand.Parameters.Add("@plate", System.Data.SqlDbType.NVarChar, 20).Value = plate;
+
+                    try
+                    {
+                        permitCommand.ExecuteNonQuery();
+                        Console.WriteLine("Parking permit issued successfully.");
+                    }
+                    catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+                    {
+                        Console.WriteLine("A permit already exists for this student or plate.");
+                    }
+                }
                 else
                     Console.WriteLine("Not eligible for a parking permit.");
             }
