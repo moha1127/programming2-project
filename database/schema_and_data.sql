@@ -40,3 +40,10 @@ END;
 SELECT StudentID, FullName, GPA
 FROM dbo.Students
 WHERE StudentID = '44451974';
+IF NOT EXISTS (
+    SELECT 1 FROM dbo.Students WHERE StudentID = '4400001002'
+)
+BEGIN
+    INSERT INTO dbo.Students (StudentID, FullName, GPA)
+    VALUES ('4400001002', N'طالب تجريبي', 3.50);
+END;
