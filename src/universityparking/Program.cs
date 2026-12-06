@@ -10,7 +10,102 @@ class Program
 
         string connectionString =
             @"Server=localhost\SQLEXPRESS01;Database=UniversityParkingDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
+        Console.WriteLine("1. Check eligibility and issue a permit");
+        Console.WriteLine("2. Register vehicle entry");
+        Console.WriteLine("3. Register vehicle exit");
+        Console.Write("Choose 1, 2 or 3: ");
+        string choice = Console.ReadLine()?.Trim() ?? "";
 
+        if (choice == "2" || choice == "3")
+        {
+            const int capacity = 50;
+
+            Console.Write("Enter plate number: ");
+            string entryPlate = Console.ReadLine()?.Trim() ?? "";
+
+            if (entryPlate.Length == 0 || entryPlate.Length > 20)
+            {
+                Console.WriteLine("Please enter a valid plate number.");
+                return;
+            }
+
+            try
+            {
+                using var gateConnection = new SqlConnection(connectionString);
+                gateConnection.Open();
+                using var transaction = gateConnection.BeginTransaction();
+
+                string countSql =
+                    "SELECT COUNT(*) FROM dbo.Permits WITH (TABLOCKX) WHERE IsInside = 1";
+
+                using var countCommand = new SqlCommand(countSql, gateConnection, transaction);
+                int occupied = (int)countCommand.ExecuteScalar()!;
+
+                string statusSql = "SELECT IsInside FROM dbo.Permits WHERE PlateNumber = @plate";
+                using var statusCommand = new SqlCommand(statusSql, gateConnection, transaction);
+                statusCommand.Parameters.Add("@plate", System.Data.SqlDbType.NVarChar, 20).Value = entryPlate;
+                object? status = statusCommand.ExecuteScalar();
+
+                if (status == null)
+                {
+                    Console.WriteLine("No permit found for this plate.");
+                }
+                else if (choice == "3")
+                {
+                    if (!(bool)status)
+                    {
+                        Console.WriteLine("This vehicle is already outside.");
+                    }
+                    else
+                    {
+                        string exitSql = "UPDATE dbo.Permits SET IsInside = 0 WHERE PlateNumber = @plate";
+                        using var exitCommand = new SqlCommand(exitSql, gateConnection, transaction);
+                        exitCommand.Parameters.Add("@plate", System.Data.SqlDbType.NVarChar, 20).Value = entryPlate;
+                        exitCommand.ExecuteNonQuery();
+
+                        transaction.Commit();
+                        Console.WriteLine("Exit registered.");
+                        Console.WriteLine($"Available spaces: {capacity - occupied + 1}");
+                        return;
+                    }
+                }
+                else if ((bool)status)
+                {
+                    Console.WriteLine("This vehicle is already inside.");
+                }
+                else if (occupied >= capacity)
+                {
+                    Console.WriteLine("Parking is full.");
+                }
+                else
+                {
+                    string entrySql = "UPDATE dbo.Permits SET IsInside = 1 WHERE PlateNumber = @plate";
+                    using var entryCommand = new SqlCommand(entrySql, gateConnection, transaction);
+                    entryCommand.Parameters.Add("@plate", System.Data.SqlDbType.NVarChar, 20).Value = entryPlate;
+                    entryCommand.ExecuteNonQuery();
+
+                    transaction.Commit();
+                    Console.WriteLine("Entry registered.");
+                    Console.WriteLine($"Available spaces: {capacity - occupied - 1}");
+                    return;
+                }
+
+                transaction.Rollback();
+            }
+            catch (SqlException ex)
+            {
+                Console.WriteLine("Database error: " + ex.Message);
+            }
+
+            return;
+        }
+
+        if (choice != "1")
+        {
+            Console.WriteLine("3. Register vehicle exit");
+            Console.Write("please Choose 1, 2 or 3: ");
+            return;
+        }
         Console.Write("Enter student ID: ");
         string studentId = Console.ReadLine()?.Trim() ?? "";
 
