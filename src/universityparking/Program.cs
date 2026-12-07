@@ -13,9 +13,45 @@ class Program
         Console.WriteLine("1. Check eligibility and issue a permit");
         Console.WriteLine("2. Register vehicle entry");
         Console.WriteLine("3. Register vehicle exit");
-        Console.Write("Choose 1, 2 or 3: ");
+        Console.WriteLine("4. Cancel a parking permit");
+        Console.Write("Choose 1, 2, 3 or 4: ");
         string choice = Console.ReadLine()?.Trim() ?? "";
+        if (choice == "4")
+        {
+            Console.Write("Enter plate number to cancel: ");
+            string cancelPlate = Console.ReadLine()?.Trim() ?? "";
 
+            if (cancelPlate.Length == 0 || cancelPlate.Length > 20)
+            {
+                Console.WriteLine("Please enter a valid plate number.");
+                return;
+            }
+
+            try
+            {
+                using var cancelConnection = new SqlConnection(connectionString);
+                cancelConnection.Open();
+
+                string cancelSql = "DELETE FROM dbo.Permits " +
+                                   "WHERE PlateNumber = @plate AND IsInside = 0";
+
+                using var cancelCommand = new SqlCommand(cancelSql, cancelConnection);
+                cancelCommand.Parameters.Add("@plate", System.Data.SqlDbType.NVarChar, 20).Value = cancelPlate;
+
+                int deleted = cancelCommand.ExecuteNonQuery();
+
+                if (deleted == 1)
+                    Console.WriteLine("Parking permit cancelled.");
+                else
+                    Console.WriteLine("No permit found, or the vehicle is still inside.");
+            }
+            catch (SqlException ex)
+            {
+                Console.WriteLine("Database error: " + ex.Message);
+            }
+
+            return;
+        }
         if (choice == "2" || choice == "3")
         {
             const int capacity = 50;
@@ -103,7 +139,7 @@ class Program
         if (choice != "1")
         {
             Console.WriteLine("3. Register vehicle exit");
-            Console.Write("please Choose 1, 2 or 3: ");
+            Console.Write("please Choose 1, 2 ,3 or 4: ");
             return;
         }
         Console.Write("Enter student ID: ");
