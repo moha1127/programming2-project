@@ -10,12 +10,38 @@ class Program
 
         string connectionString =
             @"Server=localhost\SQLEXPRESS01;Database=UniversityParkingDB;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;";
-        Console.WriteLine("1. Check eligibility and issue a permit");
-        Console.WriteLine("2. Register vehicle entry");
-        Console.WriteLine("3. Register vehicle exit");
-        Console.WriteLine("4. Cancel a parking permit");
-        Console.Write("Choose 1, 2, 3 or 4: ");
-        string choice = Console.ReadLine()?.Trim() ?? "";
+        while (true)
+        {
+            Console.WriteLine();
+            Console.WriteLine("=== University Parking ===");
+            Console.WriteLine("1. Check eligibility and issue a permit");
+            Console.WriteLine("2. Register vehicle entry");
+            Console.WriteLine("3. Register vehicle exit");
+            Console.WriteLine("4. Cancel a parking permit");
+            Console.WriteLine("0. Exit");
+            Console.Write("Choose 0, 1, 2, 3 or 4: ");
+
+            string? choice = Console.ReadLine()?.Trim();
+
+            if (choice == null || choice == "0")
+            {
+                Console.WriteLine("Goodbye!");
+                return;
+            }
+
+            if (choice != "1" && choice != "2" &&
+                choice != "3" && choice != "4")
+            {
+                Console.WriteLine("Please choose 0, 1, 2, 3 or 4.");
+                continue;
+            }
+
+            RunParkingOperation(choice, connectionString);
+        }
+    }
+
+    static void RunParkingOperation(string choice, string connectionString)
+    {
         if (choice == "4")
         {
             Console.Write("Enter plate number to cancel: ");
