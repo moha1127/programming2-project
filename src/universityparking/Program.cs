@@ -171,7 +171,8 @@ class Program
                 Console.WriteLine($"Name: {name}");
                 Console.WriteLine($"GPA: {gpa:F2}");
 
-                if (gpa > 3.5m)
+                var student = new Student(name, gpa);
+                if (student.IsEligibleForPermit())
                 {
                     reader.Close();
 
