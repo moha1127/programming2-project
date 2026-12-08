@@ -34,16 +34,16 @@ GO
 IF NOT EXISTS (SELECT 1 FROM dbo.Students WHERE StudentID = '44451974')
 BEGIN
     INSERT INTO dbo.Students (StudentID, FullName, GPA)
-    VALUES ('44451974', N'محمد خالد الغامدي', 3.80);
+    VALUES ('44451974', N'mohammed khalid alghamdi', 3.80);
 END;
 
 SELECT StudentID, FullName, GPA
 FROM dbo.Students
 WHERE StudentID = '44451974';
 IF NOT EXISTS (
-    SELECT 1 FROM dbo.Students WHERE StudentID = '4400001002'
+    SELECT 1 FROM dbo.Students WHERE StudentID = '44454909'
 )
 BEGIN
     INSERT INTO dbo.Students (StudentID, FullName, GPA)
-    VALUES ('4400001002', N'طالب تجريبي', 3.50);
+    VALUES ('44454909', N'faisal abdulmalik alrabie', 3.50);
 END;
