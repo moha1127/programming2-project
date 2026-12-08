@@ -80,7 +80,7 @@ class Program
         }
         if (choice == "2" || choice == "3")
         {
-            const int capacity = 50;
+            const int capacity = 50 ;
 
             Console.Write("Enter plate number: ");
             string entryPlate = Console.ReadLine()?.Trim() ?? "";
